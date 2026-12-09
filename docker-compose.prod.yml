@@ -1,0 +1,23 @@
+# Use on a server with a domain:  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Caddy gets a free HTTPS certificate automatically.
+services:
+  web:
+    ports: !reset []
+    expose:
+      - "8000"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on:
+      - web
+
+volumes:
+  caddy-data:
