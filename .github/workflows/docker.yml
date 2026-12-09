@@ -1,0 +1,19 @@
+name: Docker build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t foodrescue-ai .
+      - name: Smoke test
+        run: |
+          docker run -d --name fr -p 8000:8000 foodrescue-ai
+          for i in $(seq 1 20); do curl -fs http://localhost:8000/api/areas && exit 0; sleep 1; done
+          docker logs fr; exit 1
