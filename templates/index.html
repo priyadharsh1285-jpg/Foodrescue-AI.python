@@ -1,0 +1,126 @@
+{% raw %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>FoodRescue AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;800&family=Mukta+Malar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* layout: centred login board, then post form + org cards + route panel; kolam-dot double borders */
+:root{--bg:#eef6ef;--card:#fff;--fg:#12301f;--mute:#53705f;--leaf:#137a45;--turm:#f2a900;--chili:#c8412b;--line:#cfe2d4;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a12;--card:#13271b;--fg:#e6f3ea;--mute:#9dbba8;--leaf:#46c382;--turm:#ffc23d;--chili:#ff7a61;--line:#2a4a36;--on:#07140d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1a12;--card:#13271b;--fg:#e6f3ea;--mute:#9dbba8;--leaf:#46c382;--turm:#ffc23d;--chili:#ff7a61;--line:#2a4a36;--on:#07140d;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 'Mukta Malar',sans-serif}
+*{box-sizing:border-box}
+.wrap{max-width:1040px;margin:auto;padding-block:24px;padding-left:16px;padding-right:16px}
+h1,h2,h3{font-family:'Baloo Thambi 2',sans-serif;line-height:1.25;margin:0 0 8px}
+h1{font-size:2rem;color:var(--leaf)}
+.frame{background:var(--card);border:3px solid var(--leaf);outline:3px dotted var(--turm);outline-offset:4px;border-radius:22px 6px;padding:20px;min-width:0}
+#login{max-width:420px;margin:32px auto;text-align:center}
+form{display:grid;gap:10px;text-align:left}
+label{font-weight:600;display:grid;gap:3px}
+input,select{font:inherit;width:100%;padding:9px 11px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+button{font:600 1rem 'Mukta Malar',sans-serif;padding:9px 16px;border:0;border-radius:10px;background:var(--leaf);color:var(--on);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.alt{background:transparent;color:var(--leaf);border:2px solid var(--leaf)}
+:focus-visible{outline:3px solid var(--chili);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px;margin-bottom:28px}
+.org{border-width:2px;font-size:.95rem}
+.org.best{border-color:var(--turm)}
+.org p{margin:3px 0}.org button{margin-top:8px;width:100%}
+.tag{display:inline-block;background:var(--turm);color:#2b1d00;border-radius:20px;padding:0 10px;font-weight:600;font-size:.85rem}
+.mute{color:var(--mute);font-size:.9rem}
+ol{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+li{padding:5px 12px;border:2px solid var(--line);border-radius:10px;color:var(--mute)}
+li.done{border-color:var(--leaf);color:var(--fg);font-weight:600}li.done::before{content:"✓ "}
+svg{width:100%;height:auto;border:2px dashed var(--line);border-radius:12px}
+svg text{fill:var(--fg);font-size:12px}
+#err{color:var(--chili);margin:0}
+.page{max-width:480px;margin:24px auto}.crumbs{font-weight:600;color:var(--mute);text-align:center;margin:0 0 20px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px;align-items:center;margin-bottom:28px}
+.pic{display:block;border:0;background:#dff0e3;border-radius:16px 4px;margin-bottom:10px}
+.src button{width:100%}.src ul{padding-left:18px;margin:6px 0 12px}.src li{display:list-item;border:0;padding:0;color:var(--fg)}
+#home .frame{transition:transform .2s}#home .src:hover{transform:translateY(-4px)}
+@media (prefers-reduced-motion:reduce){#home .frame{transition:none}}
+#out2{font-weight:600}
+.layout{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.layout>.main{flex:999 1 440px;min-width:0}.main .page{margin-top:0}
+.corner{position:fixed;width:clamp(80px,17vw,210px);height:auto;border:0;border-radius:0;pointer-events:none;z-index:0;opacity:.9}
+.c1{top:env(safe-area-inset-top,0px);left:0}.c2{top:env(safe-area-inset-top,0px);right:0;transform:scaleX(-1)}
+.c3{bottom:env(safe-area-inset-bottom,0px);left:0}.c4{bottom:env(safe-area-inset-bottom,0px);right:0}
+.wrap{position:relative;z-index:1;padding-block:32px 90px}
+body{background-image:radial-gradient(circle at 0 0,rgba(242,169,0,.2),transparent 40%),radial-gradient(circle at 100% 100%,rgba(19,122,69,.2),transparent 45%);background-attachment:fixed;min-height:100vh}
+.frame{box-shadow:0 12px 30px rgba(10,50,25,.12)}
+@media (max-width:700px){.corner{opacity:.35}}
+</style>
+</head>
+<body>
+<svg class="corner c1" viewBox="0 0 160 160" aria-hidden="true"><path transform="translate(0 12) rotate(5)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#137a45"/><path transform="translate(8 10) rotate(40)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#2f9e58"/><path transform="translate(6 16) rotate(78)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#137a45"/><circle cx="38" cy="38" r="13" fill="#f2a900"/><circle cx="58" cy="24" r="7" fill="#c8412b"/></svg>
+<svg class="corner c2" viewBox="0 0 160 160" aria-hidden="true"><path transform="translate(0 12) rotate(5)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#137a45"/><path transform="translate(8 10) rotate(40)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#2f9e58"/><path transform="translate(6 16) rotate(78)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#137a45"/><circle cx="38" cy="38" r="13" fill="#f2a900"/><circle cx="58" cy="24" r="7" fill="#c8412b"/></svg>
+<svg class="corner c3" viewBox="0 0 160 160" aria-hidden="true"><path transform="translate(0 130) rotate(-45)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#2f9e58"/><path d="M18 112h84a42 36 0 0 1-84 0z" fill="#c8412b"/><ellipse cx="60" cy="112" rx="42" ry="13" fill="#fff6dc"/><path d="M46 92q-11-12 0-24M70 92q-11-12 0-24" stroke="#8aa795" stroke-width="4" fill="none"/></svg>
+<svg class="corner c4" viewBox="0 0 160 160" aria-hidden="true"><path transform="translate(160 135) rotate(-145)" d="M0 0q28-30 68 0q-40 30-68 0" fill="#137a45"/><circle cx="122" cy="126" r="25" fill="#f2a900"/><circle cx="87" cy="137" r="17" fill="#c8412b"/><circle cx="141" cy="96" r="14" fill="#2f9e58"/><path d="M122 101q2-14 16-17" stroke="#137a45" stroke-width="4" fill="none"/></svg>
+<div class="wrap">
+<h1 style="text-align:center">FoodRescue AI</h1><p class="crumbs" id="crumbs"></p>
+<section id="home"><div class="hero"><div><h2 style="font-size:1.8rem">Save food. Share meals.</h2><p>Reduce food waste from hotels, functions and homes, and send safe surplus food to people nearby.</p><button data-src="Home">Donate surplus food</button> <button class="alt" data-go="5">Register your organization</button></div><div><svg class="pic" viewBox="0 0 240 140" role="img" aria-label="Hands sharing a bowl of food"><circle cx="120" cy="62" r="55" fill="#fff"/><path d="M92 62h56a28 24 0 0 1-56 0z" fill="#c8412b"/><ellipse cx="120" cy="62" rx="28" ry="9" fill="#fff6dc"/><path d="M110 48q-8-9 0-18M128 48q-8-9 0-18" stroke="#8aa795" stroke-width="3" fill="none"/><path d="M45 90q35 45 75 22q40 23 75-22" stroke="#a8703f" stroke-width="14" stroke-linecap="round" fill="none"/><rect y="122" width="240" height="18" fill="#137a45"/></svg></div></div>
+<div class="grid"><article class="frame src"><svg class="pic" viewBox="0 0 240 140" role="img" aria-label="Hotel building with a bowl of food"><rect x="30" y="25" width="100" height="97" fill="#f2a900"/><rect x="42" y="36" width="18" height="16" fill="#fff"/><rect x="42" y="62" width="18" height="16" fill="#fff"/><rect x="71" y="36" width="18" height="16" fill="#fff"/><rect x="71" y="62" width="18" height="16" fill="#fff"/><rect x="100" y="36" width="18" height="16" fill="#fff"/><rect x="100" y="62" width="18" height="16" fill="#fff"/><rect x="68" y="92" width="24" height="30" fill="#12301f"/><path d="M154 94h56a28 24 0 0 1-56 0z" fill="#c8412b"/><ellipse cx="182" cy="94" rx="28" ry="9" fill="#fff6dc"/><path d="M172 80q-8-9 0-18M190 80q-8-9 0-18" stroke="#8aa795" stroke-width="3" fill="none"/><rect y="122" width="240" height="18" fill="#137a45"/></svg><h3>Hotels and restaurants</h3><ul><li>Cook in batches based on daily sales</li><li>Note which dishes are left over often</li><li>Pack surplus early for donation</li></ul><button data-src="Hotel">Donate hotel food</button></article><article class="frame src"><svg class="pic" viewBox="0 0 240 140" role="img" aria-label="Function with festive flags and a banana leaf meal"><path d="M0 14Q120 48 240 14" stroke="#12301f" fill="none"/><path d="M25 20h18l-9 20z" fill="#c8412b"/><path d="M65 27h18l-9 20z" fill="#f2a900"/><path d="M110 31h18l-9 20z" fill="#137a45"/><path d="M155 27h18l-9 20z" fill="#c8412b"/><path d="M195 20h18l-9 20z" fill="#f2a900"/><ellipse cx="120" cy="96" rx="92" ry="24" fill="#2f9e58"/><path d="M30 96h180" stroke="#bfe5c9" stroke-width="2"/><ellipse cx="105" cy="90" rx="30" ry="13" fill="#fff"/><circle cx="153" cy="88" r="10" fill="#f2a900"/><circle cx="177" cy="96" r="9" fill="#c8412b"/><circle cx="60" cy="97" r="9" fill="#8a5a1f"/><rect y="122" width="240" height="18" fill="#137a45"/></svg><h3>House functions</h3><ul><li>Confirm the guest count before ordering</li><li>Serve small portions and refill</li><li>Contact an organization before the event</li></ul><button data-src="Function">Donate function food</button></article><article class="frame src"><svg class="pic" viewBox="0 0 240 140" role="img" aria-label="House with a food box"><path d="M25 65L80 22l55 43z" fill="#c8412b"/><rect x="38" y="65" width="84" height="57" fill="#f2a900"/><rect x="68" y="88" width="24" height="34" fill="#12301f"/><rect x="46" y="74" width="16" height="14" fill="#fff"/><rect x="98" y="74" width="16" height="14" fill="#fff"/><rect x="152" y="88" width="62" height="32" rx="6" fill="#137a45"/><rect x="148" y="78" width="70" height="12" rx="4" fill="#12301f"/><rect y="122" width="240" height="18" fill="#137a45"/></svg><h3>Homes</h3><ul><li>Plan meals before shopping</li><li>Use older items first</li><li>Refrigerate leftovers quickly</li></ul><button data-src="Home">Donate home food</button></article></div>
+<div class="frame page"><h2>Function food planner</h2><label>Number of guests<input id="guests" type="number" min="1" value="100"></label><p id="out2" role="status"></p><span class="mute">Rough estimate per adult: 100 g raw rice, 150 ml sambar, 100 g vegetables. Confirm with your cook or caterer.</span></div></section>
+
+<div class="layout"><div class="main">
+<section id="s1" class="frame page"><h2>Donor registration</h2>
+<form id="rf">
+<label>Food source<select id="src"><option>Hotel</option><option>Function</option><option>Home</option></select></label>
+<label>Full name<input id="name" required></label>
+<label>Phone number<input id="phone" type="tel" required pattern="[0-9]{10}" title="10 digits"></label>
+<label>Your area (Chennai)<select id="area"></select></label>
+<label>Food details<input id="food" required placeholder="Veg meals"></label>
+<label>Serves how many people<input id="qty" type="number" min="1" required></label>
+<span class="mute">Donate only fresh and safe food. Demo only: your details are not saved or sent.</span>
+<button>Register and find organizations</button><button type="button" class="alt" data-go="0">Back to home</button></form></section>
+
+<section id="s2" hidden><h2>Nearby organizations</h2>
+<p class="mute">Sample organizations with fictional names. Distances are approximate straight-line values.</p>
+<div class="grid" id="orgs"></div><button class="alt" data-go="1">Back</button></section>
+
+<section id="s3" class="frame page" hidden><h2>Who will deliver the food?</h2><p id="chosen"></p>
+<div style="display:grid;gap:10px"><button data-mode="0">I will deliver it (Donor)</button><button data-mode="1">Organization will pick it up</button><button class="alt" data-go="2">Back</button></div></section>
+
+<section id="s5" class="frame page" hidden><h2>Organization registration</h2>
+<form id="of"><label>Organization name<input id="oname" required maxlength="80"></label>
+<label>Type<select id="otype"><option>Orphanage</option><option>Old-age home</option><option>NGO</option><option>Charity</option></select></label>
+<label>Area (Chennai)<select id="oarea"></select></label>
+<label>Food needed for how many people<input id="ocap" type="number" min="1" required></label>
+<label>Food needs<input id="oneed" required maxlength="120" placeholder="Lunch, dinner"></label>
+<label>Phone number<input id="ophone" type="tel" required pattern="[0-9]{10}" title="10 digits"></label>
+<button>Register organization</button><button type="button" class="alt" data-go="0">Back to home</button></form></section>
+
+<section id="s4" class="frame page" hidden><h2>Route status</h2><div id="route"></div></section>
+</div></div>
+</div>
+<script>
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const names=["Register","Choose organization","Delivery option","Route status","Organization registration"];
+let M=[],sel=null,mode=0,did=null,timer;
+const api=(u,b)=>fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||"Something went wrong");return j});
+fetch("/api/areas").then(r=>r.json()).then(a=>{$("area").innerHTML=$("oarea").innerHTML=a.map(x=>`<option>${esc(x)}</option>`).join("")});
+function show(n){clearTimeout(timer);$("home").hidden=n!==0;for(let i=1;i<=5;i++)$("s"+i).hidden=i!==n;$("crumbs").textContent=n&&n<5?`Step ${n} of 4: ${names[n-1]}`:n?names[4]:"";scrollTo(0,0)}
+const fail=e=>alert(e.message);
+function orgs(){$("orgs").innerHTML=M.map((o,k)=>`<article class="frame org${k?"":" best"}">${k?"":'<span class="tag">AI best match</span>'}<h3>${esc(o.name)}</h3><p>${esc(o.type)} · ${esc(o.area)}</p><p><b>${o.km} km</b> · about ${o.minutes} min</p><p>Needs food for ${o.capacity} people: ${esc(o.need)}</p><button data-i="${o.id}">Choose</button></article>`).join("")}
+async function route(){clearTimeout(timer);let d;try{d=await api("/api/donations/"+did)}catch(e){return fail(e)}
+const t=(d.mode?[1,1,.5,0,1]:[0,0,.1,.55,1])[d.step],x=40+280*t,y=150-100*t;
+$("route").innerHTML=`<p><b>${esc(d.food)}</b> for ${d.qty} people<br>${esc(d.org)}, ${esc(d.org_area)}<br>Source: ${esc(d.source)}<br>Delivery by: <b>${d.mode?"Organization (pickup)":"Donor"}</b><br>Donation ID: #${d.id}</p><svg viewBox="0 0 360 190" role="img" aria-label="Route diagram"><path d="M40 150L320 50" stroke="var(--leaf)" stroke-width="5" stroke-dasharray="9 7" fill="none"/><circle cx="40" cy="150" r="10" fill="var(--chili)"/><circle cx="320" cy="50" r="10" fill="var(--leaf)"/><circle cx="${x}" cy="${y}" r="8" fill="var(--turm)" stroke="var(--fg)" stroke-width="2"/><text x="20" y="178">Donor</text><text x="340" y="28" text-anchor="end">Organization</text></svg><ol>${d.steps.map((v,i)=>`<li class="${i<=d.step?"done":""}">${esc(v)}</li>`).join("")}</ol><p class="mute" role="status">${d.step<4?"Saved in the database. Status is simulated and updates automatically.":"Donation completed. Thank you!"}</p>${d.step<4?"":'<button id="next">New donation</button>'}`;
+if(d.step<4)timer=setTimeout(route,2000);else $("next").onclick=()=>{$("rf").reset();show(0)}}
+$("rf").onsubmit=async e=>{e.preventDefault();try{M=await api("/api/match",{area:$("area").value,qty:$("qty").value});orgs();show(2)}catch(x){fail(x)}};
+$("orgs").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;sel=+i;const o=M.find(m=>m.id===sel);$("chosen").textContent=`Selected: ${o.name} (${o.km} km)`;show(3)};
+$("of").onsubmit=async e=>{e.preventDefault();try{await api("/api/organizations",{name:$("oname").value,type:$("otype").value,area:$("oarea").value,capacity:$("ocap").value,need:$("oneed").value,phone:$("ophone").value});alert("Organization registered. It will now appear in donor matches.");$("of").reset();show(0)}catch(x){fail(x)}};
+document.onclick=async e=>{const d=e.target.dataset;if(d.go!==undefined)show(+d.go);if(d.src){$("src").value=d.src;show(1)}
+if(d.mode!==undefined){mode=+d.mode;try{const r=await api("/api/donations",{source:$("src").value,name:$("name").value,phone:$("phone").value,area:$("area").value,food:$("food").value,qty:$("qty").value,org_id:sel,mode});did=r.id;show(4);route()}catch(x){fail(x)}}};
+function plan(){const n=Math.max(0,+$("guests").value||0);$("out2").textContent=`Rice ${(n*.1).toFixed(1)} kg · Sambar ${(n*.15).toFixed(1)} L · Vegetables ${(n*.1).toFixed(1)} kg`}
+$("guests").oninput=plan;plan();show(0);
+</script>
+</body>
+</html>
+
+{% endraw %}
