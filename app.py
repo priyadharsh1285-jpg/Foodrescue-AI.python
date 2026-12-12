@@ -13,10 +13,49 @@ DB = os.environ.get("FOODRESCUE_DB", os.path.join(os.path.dirname(__file__), "fo
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")  # change this before deploying!
 
-AREAS = {  # area -> (lat, lng), Chennai examples
+AREAS = {  # area -> (lat, lng): all 38 Tamil Nadu districts (district headquarters) + Chennai localities
+    "Ariyalur": (11.14, 79.08),
+    "Chengalpattu": (12.69, 79.98),
+    "Chennai": (13.08, 80.27),
+    "Coimbatore": (11.00, 76.96),
+    "Cuddalore": (11.75, 79.77),
+    "Dharmapuri": (12.13, 78.16),
+    "Dindigul": (10.37, 77.98),
+    "Erode": (11.34, 77.72),
+    "Kallakurichi": (11.74, 78.96),
+    "Kancheepuram": (12.83, 79.70),
+    "Kanniyakumari": (8.18, 77.43),
+    "Karur": (10.96, 78.08),
+    "Krishnagiri": (12.52, 78.21),
+    "Madurai": (9.93, 78.12),
+    "Mayiladuthurai": (11.10, 79.65),
+    "Nagapattinam": (10.77, 79.84),
+    "Namakkal": (11.22, 78.17),
+    "Nilgiris": (11.41, 76.69),
+    "Perambalur": (11.23, 78.88),
+    "Pudukkottai": (10.38, 78.82),
+    "Ramanathapuram": (9.37, 78.83),
+    "Ranipet": (12.93, 79.33),
+    "Salem": (11.66, 78.15),
+    "Sivaganga": (9.85, 78.48),
+    "Tenkasi": (8.96, 77.31),
+    "Thanjavur": (10.79, 79.14),
+    "Theni": (10.01, 77.48),
+    "Thoothukudi": (8.76, 78.13),
+    "Tiruchirappalli": (10.79, 78.70),
+    "Tirunelveli": (8.73, 77.70),
+    "Tirupathur": (12.50, 78.57),
+    "Tiruppur": (11.11, 77.34),
+    "Tiruvallur": (13.14, 79.91),
+    "Tiruvannamalai": (12.23, 79.07),
+    "Tiruvarur": (10.77, 79.64),
+    "Vellore": (12.92, 79.13),
+    "Viluppuram": (11.94, 79.49),
+    "Virudhunagar": (9.59, 77.96),
     "T. Nagar": (13.042, 80.234), "Adyar": (13.006, 80.257), "Anna Nagar": (13.085, 80.210),
     "Velachery": (12.981, 80.218), "Tambaram": (12.925, 80.127),
 }
+DISTRICTS = set(list(AREAS)[:38])
 SOURCES = {"Hotel", "Function", "Home"}
 ORG_TYPES = {"Orphanage", "Old-age home", "NGO", "Charity"}
 STEP_SECONDS = 4  # demo: a donation moves to the next status every 4 seconds
@@ -58,12 +97,17 @@ def init_db():
     if conn.execute("SELECT COUNT(*) FROM organizations").fetchone()[0] == 0:
         conn.executemany(
             "INSERT INTO organizations(name,type,area,lat,lng,capacity,need,sample) VALUES(?,?,?,?,?,?,?,1)", SAMPLE_ORGS)
+    for name, (lat, lng) in AREAS.items():
+        if name in DISTRICTS and not conn.execute("SELECT 1 FROM organizations WHERE area=?", (name,)).fetchone():
+            conn.execute("INSERT INTO organizations(name,type,area,lat,lng,capacity,need,sample) VALUES(?,?,?,?,?,?,?,1)",
+                         (f"Sample Care Home {name}", "Charity", name, lat, lng, 60, "Cooked meals (sample data)"))
     conn.commit()
     conn.close()
 
 
 def km(a, b):
-    return math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 108.4)
+    lat = math.radians((a[0] + b[0]) / 2)
+    return math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 111 * math.cos(lat))
 
 
 def clean(value, limit=80):
